@@ -101,6 +101,8 @@ namespace StarterAssets
         private int _animIDFreeFall;
         private int _animIDMotionSpeed;
 
+        public InputActionReference teleportAction;
+
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
 #endif
@@ -167,6 +169,39 @@ namespace StarterAssets
         private void LateUpdate()
         {
             CameraRotation();
+        }
+
+        private void OnEnable()
+        {
+            teleportAction.action.Enable();
+            teleportAction.action.performed += OnTeleportPerformed;
+        }
+
+        private void OnDisable()
+        {
+            teleportAction.action.Disable();
+            teleportAction.action.performed -= OnTeleportPerformed;
+        }
+
+        private void OnTeleportPerformed(InputAction.CallbackContext context)
+        {
+            //Find spawn point
+            float index = float.Parse(context.control.name);
+            GameObject[] spawns = GameObject.FindGameObjectsWithTag("Respawn");
+            GameObject spawnPoint;
+
+            foreach (GameObject spawn in spawns)
+            {
+                if (spawn.GetComponent<SpawnController>().index == index)
+                {
+                    spawnPoint = spawn;
+                    //Teleport
+                    GetComponent<CharacterController>().enabled = false;
+                    transform.SetPositionAndRotation(spawnPoint.GetComponent<SpawnController>().spawnPosition, spawnPoint.GetComponent<SpawnController>().spawnRotation);
+                    GetComponent<CharacterController>().enabled = true;
+                    break;
+                }
+            }
         }
 
         private void AssignAnimationIDs()

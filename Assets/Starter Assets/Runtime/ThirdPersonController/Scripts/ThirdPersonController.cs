@@ -59,6 +59,12 @@ namespace StarterAssets
         [Tooltip("What layers the character uses as ground")]
         public LayerMask GroundLayers;
 
+        [Tooltip("Player Climbing")]
+        public bool IsClimbing = false;
+
+        [Tooltip("The speed the player climbs")]
+        public float ClimbingSpeed = 5f;
+        
         [Header("Cinemachine")]
         [Tooltip("The follow target set in the Cinemachine Virtual Camera that the camera will follow")]
         public GameObject CinemachineCameraTarget;
@@ -161,9 +167,34 @@ namespace StarterAssets
         {
             _hasAnimator = TryGetComponent(out _animator);
 
-            JumpAndGravity();
             GroundedCheck();
-            Move();
+            if (!IsClimbing)
+            {
+                JumpAndGravity();
+                Move();
+            }
+            else
+            {
+                //Stop jump buffering
+                _input.jump = false;
+                Climb();
+            }
+        }
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (other.name == "Ladder")
+            {
+                IsClimbing = true;
+            }
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (other.name == "Ladder")
+            {
+                IsClimbing = false;
+            }
         }
 
         private void LateUpdate()
@@ -249,6 +280,71 @@ namespace StarterAssets
                 _cinemachineTargetYaw, 0.0f);
         }
 
+        private void Climb()
+        {
+            // set target speed based on move speed, sprint speed and if sprint is pressed
+            float targetVSpeed;
+            //float targetHSpeed = 0;
+
+            // a simplistic acceleration and deceleration designed to be easy to remove, replace, or iterate upon
+
+            // note: Vector2's == operator uses approximation so is not floating point error prone, and is cheaper than magnitude
+            // if there is no input, set the target speed to 0
+            if (_input.move.y == 0)
+            {
+                targetVSpeed = 0.0f;
+            }
+            else if (_input.move.y > 0)
+            {
+                targetVSpeed = ClimbingSpeed;
+            }
+            else
+            {
+                targetVSpeed = -ClimbingSpeed;
+                IsClimbing = !Grounded;
+            }
+
+            // a reference to the players current horizontal velocity
+            //float currentHSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
+            float currentVSpeed = _controller.velocity.y;
+            Debug.Log("Current Speed: " + currentVSpeed);
+
+            float speedOffset = 0.1f;
+            //float inputMagnitude = _input.analogMovement ? _input.move.y : 1f;
+            float inputMagnitude = Mathf.Abs(_input.move.y);
+            Debug.Log("Input: " + inputMagnitude);
+
+            // accelerate or decelerate to target speed
+            if (currentVSpeed < targetVSpeed - speedOffset ||
+                currentVSpeed > targetVSpeed + speedOffset)
+            {
+                // creates curved result rather than a linear one giving a more organic speed change
+                // note T in Lerp is clamped, so we don't need to clamp our speed
+                _speed = Mathf.Lerp(currentVSpeed, targetVSpeed * inputMagnitude,
+                    Time.deltaTime * SpeedChangeRate);
+
+                // round speed to 3 decimal places
+                _speed = Mathf.Round(_speed * 1000f) / 1000f;
+            }
+            else
+            {
+                _speed = targetVSpeed;
+            }
+
+            _animationBlend = Mathf.Lerp(_animationBlend, targetVSpeed, Time.deltaTime * SpeedChangeRate);
+            if (_animationBlend < 0.01f) _animationBlend = 0f;
+
+            Debug.Log("Speed: " + _speed);
+            _controller.Move(new Vector3(0f, _speed, 0f) * Time.deltaTime);
+
+            // update animator if using character
+            if (_hasAnimator)
+            {
+                _animator.SetFloat(_animIDSpeed, _animationBlend);
+                _animator.SetFloat(_animIDMotionSpeed, inputMagnitude);
+            }
+        }
+        
         private void Move()
         {
             // set target speed based on move speed, sprint speed and if sprint is pressed

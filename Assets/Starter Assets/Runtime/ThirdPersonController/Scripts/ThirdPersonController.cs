@@ -24,6 +24,7 @@ namespace StarterAssets
         [Tooltip("How fast the character turns to face movement direction")]
         [Range(0.0f, 0.3f)]
         public float RotationSmoothTime = 0.12f;
+        [SerializeField] private float AttackRotationSmoothTime = 0.65f;
 
         [Tooltip("Acceleration and deceleration")]
         public float SpeedChangeRate = 10.0f;
@@ -108,6 +109,8 @@ namespace StarterAssets
         private int _animIDMotionSpeed;
 
         public InputActionReference teleportAction;
+        public InputActionReference attackAction;
+        private static readonly int AttackHash = Animator.StringToHash("Attack");
 
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
@@ -206,12 +209,16 @@ namespace StarterAssets
         {
             teleportAction.action.Enable();
             teleportAction.action.performed += OnTeleportPerformed;
+            attackAction.action.Enable();
+            attackAction.action.performed += OnAttackPerformed;
         }
 
         private void OnDisable()
         {
             teleportAction.action.Disable();
             teleportAction.action.performed -= OnTeleportPerformed;
+            attackAction.action.Disable();
+            attackAction.action.performed -= OnAttackPerformed;
         }
 
         private void OnTeleportPerformed(InputAction.CallbackContext context)
@@ -234,6 +241,52 @@ namespace StarterAssets
                 }
             }
         }
+
+        private void OnAttackPerformed(InputAction.CallbackContext context)
+        {
+            Debug.Log("Attack");
+            //_animator.ResetTrigger(AttackHash);
+            AnimatorStateInfo state = _animator.IsInTransition(0)
+            ? _animator.GetNextAnimatorStateInfo(0)
+            : _animator.GetCurrentAnimatorStateInfo(0);
+
+            if (state.IsTag("Attack") && state.normalizedTime < 0.35f) 
+               return;
+
+            _animator.SetTrigger(AttackHash);
+        }
+
+        private void OnAnimatorMove()
+        {
+            bool inTransition = _animator.IsInTransition(0);
+            AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo next = _animator.GetNextAnimatorStateInfo(0);
+
+            if (!current.IsTag("Attack"))
+                return;
+
+            if (inTransition && !next.IsTag("Attack"))
+                return;
+
+            Vector3 delta = _animator.deltaPosition;
+            delta.y = 0f;
+            _controller.Move(delta);
+        }
+
+        private bool IsAttackLocked()
+        {
+            if (!_hasAnimator) return false;
+
+            AnimatorStateInfo current = _animator.GetCurrentAnimatorStateInfo(0);
+            if (!current.IsTag("Attack"))
+                return false;
+
+            if (_animator.IsInTransition(0) && !_animator.GetNextAnimatorStateInfo(0).IsTag("Attack"))
+                return false;
+
+            return true;
+        }
+
 
         private void AssignAnimationIDs()
         {
@@ -391,8 +444,9 @@ namespace StarterAssets
             {
                 _targetRotation = Mathf.Atan2(inputDirection.x, inputDirection.z) * Mathf.Rad2Deg +
                                   _mainCamera.transform.eulerAngles.y;
+                float smoothTime = IsAttackLocked() ? AttackRotationSmoothTime : RotationSmoothTime;
                 float rotation = Mathf.SmoothDampAngle(transform.eulerAngles.y, _targetRotation, ref _rotationVelocity,
-                    RotationSmoothTime);
+                    smoothTime);
 
                 // rotate to face input direction relative to camera position
                 transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);

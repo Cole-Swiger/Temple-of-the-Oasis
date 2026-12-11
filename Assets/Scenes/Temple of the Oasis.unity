@@ -62166,6 +62166,10 @@ PrefabInstance:
       value: 6
       objectReference: {fileID: 0}
     - target: {fileID: 4416926081852918490, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
+      propertyPath: attackAction
+      value: 
+      objectReference: {fileID: -8594389603169535881, guid: 4419d82f33d36e848b3ed5af4c8da37e, type: 3}
+    - target: {fileID: 4416926081852918490, guid: 64dce48905ffd9b4293e595fa6941544, type: 3}
       propertyPath: teleportAction
       value: 
       objectReference: {fileID: -382906703071601215, guid: 4419d82f33d36e848b3ed5af4c8da37e, type: 3}
@@ -280132,7 +280136,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2021923098}
-  m_VersionIndex: 52
+  m_VersionIndex: 58
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -551051,7 +551055,7 @@ PrefabInstance:
       objectReference: {fileID: 1156851824}
     - target: {fileID: 5722134148044721143, guid: 15132fba23c27c84684fa6a7ada254b9, type: 3}
       propertyPath: m_VersionIndex
-      value: 100
+      value: 106
       objectReference: {fileID: 0}
     - target: {fileID: 5722134148044721143, guid: 15132fba23c27c84684fa6a7ada254b9, type: 3}
       propertyPath: m_Tangents.Array.data[990].x

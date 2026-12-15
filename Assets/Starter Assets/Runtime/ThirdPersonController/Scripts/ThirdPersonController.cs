@@ -47,6 +47,8 @@ namespace StarterAssets
         [Tooltip("Time required to pass before entering the fall state. Useful for walking down stairs")]
         public float FallTimeout = 0.15f;
 
+        //public bool CanJump = true;
+
         [Header("Player Grounded")]
         [Tooltip("If the character is grounded or not. Not part of the CharacterController built in grounded check")]
         public bool Grounded = true;
@@ -100,6 +102,7 @@ namespace StarterAssets
         // timeout deltatime
         private float _jumpTimeoutDelta;
         private float _fallTimeoutDelta;
+        private bool _actionTakenThisFrame = false;
 
         // animation IDs
         private int _animIDSpeed;
@@ -168,6 +171,7 @@ namespace StarterAssets
 
         private void Update()
         {
+            _actionTakenThisFrame = false;
             _hasAnimator = TryGetComponent(out _animator);
 
             GroundedCheck();
@@ -244,7 +248,12 @@ namespace StarterAssets
 
         private void OnAttackPerformed(InputAction.CallbackContext context)
         {
-            Debug.Log("Attack");
+            if (!Grounded || _input.jump || _animator.GetBool("Jump") || _animator.GetBool("FreeFall") || _actionTakenThisFrame)
+            {
+                return;
+            }
+
+            //Debug.Log("Attack");
             //_animator.ResetTrigger(AttackHash);
             AnimatorStateInfo state = _animator.IsInTransition(0)
             ? _animator.GetNextAnimatorStateInfo(0)
@@ -255,6 +264,16 @@ namespace StarterAssets
 
             _animator.SetTrigger(AttackHash);
         }
+
+        private bool IsAttacking()
+        {
+            AnimatorStateInfo state = _animator.IsInTransition(0)
+                ? _animator.GetNextAnimatorStateInfo(0)
+                : _animator.GetCurrentAnimatorStateInfo(0);
+
+            return state.IsTag("Attack");
+        }
+
 
         private void OnAnimatorMove()
         {
@@ -287,6 +306,16 @@ namespace StarterAssets
             return true;
         }
 
+        public bool IsJumpAllowed()
+        {
+            bool isAttacking = IsAttacking();
+            if (!isAttacking) return true;
+            return _animator.GetBool("CanCombo");
+        }
+
+        /*public void DisableJump() { 
+            CanJump = false; 
+        }*/
 
         private void AssignAnimationIDs()
         {
@@ -469,7 +498,22 @@ namespace StarterAssets
 
         private void JumpAndGravity()
         {
-            if (Grounded)
+            if (!IsJumpAllowed())
+            {
+                _input.jump = false; // Prevent buffered jump loop on landing
+                return;
+            }
+
+            if (_input.jump && Grounded)
+            {
+                // Cancel the combo window so an attack cannot also trigger
+                _animator.SetBool("CanCombo", false);
+                _animator.ResetTrigger("Attack");
+                _actionTakenThisFrame = true;
+
+            }
+
+            if (Grounded && IsJumpAllowed())
             {
                 // reset the fall timeout timer
                 _fallTimeoutDelta = FallTimeout;

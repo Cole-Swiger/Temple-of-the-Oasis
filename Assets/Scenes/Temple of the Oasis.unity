@@ -280168,7 +280168,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2021923098}
-  m_VersionIndex: 58
+  m_VersionIndex: 64
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -551087,7 +551087,7 @@ PrefabInstance:
       objectReference: {fileID: 1156851824}
     - target: {fileID: 5722134148044721143, guid: 15132fba23c27c84684fa6a7ada254b9, type: 3}
       propertyPath: m_VersionIndex
-      value: 106
+      value: 112
       objectReference: {fileID: 0}
     - target: {fileID: 5722134148044721143, guid: 15132fba23c27c84684fa6a7ada254b9, type: 3}
       propertyPath: m_Tangents.Array.data[990].x

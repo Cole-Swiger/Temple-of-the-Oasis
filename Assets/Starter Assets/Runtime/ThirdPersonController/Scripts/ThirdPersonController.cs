@@ -47,7 +47,9 @@ namespace StarterAssets
         [Tooltip("Time required to pass before entering the fall state. Useful for walking down stairs")]
         public float FallTimeout = 0.15f;
 
-        //public bool CanJump = true;
+        public float attackBuffer = 0.35f;
+
+        //public float jumpBuffer = 0.35f;
 
         [Header("Player Grounded")]
         [Tooltip("If the character is grounded or not. Not part of the CharacterController built in grounded check")]
@@ -182,7 +184,7 @@ namespace StarterAssets
             }
             else
             {
-                //Stop jump buffering
+                //Stop jump buffering while climbing
                 _input.jump = false;
                 Climb();
             }
@@ -255,11 +257,9 @@ namespace StarterAssets
 
             //Debug.Log("Attack");
             //_animator.ResetTrigger(AttackHash);
-            AnimatorStateInfo state = _animator.IsInTransition(0)
-            ? _animator.GetNextAnimatorStateInfo(0)
-            : _animator.GetCurrentAnimatorStateInfo(0);
+            AnimatorStateInfo state = GetAnimatorStateInfo();
 
-            if (state.IsTag("Attack") && state.normalizedTime < 0.35f) 
+            if (state.IsTag("Attack") && state.normalizedTime < attackBuffer) 
                return;
 
             _animator.SetTrigger(AttackHash);
@@ -267,11 +267,16 @@ namespace StarterAssets
 
         private bool IsAttacking()
         {
+            return GetAnimatorStateInfo().IsTag("attack");
+        }
+
+        private AnimatorStateInfo GetAnimatorStateInfo()
+        {
             AnimatorStateInfo state = _animator.IsInTransition(0)
                 ? _animator.GetNextAnimatorStateInfo(0)
                 : _animator.GetCurrentAnimatorStateInfo(0);
-
-            return state.IsTag("Attack");
+            
+            return state;
         }
 
 
@@ -306,12 +311,12 @@ namespace StarterAssets
             return true;
         }
 
-        public bool IsJumpAllowed()
+        /*public bool IsJumpAllowed()
         {
             bool isAttacking = IsAttacking();
             if (!isAttacking) return true;
             return _animator.GetBool("CanCombo");
-        }
+        }*/
 
         /*public void DisableJump() { 
             CanJump = false; 
@@ -498,22 +503,24 @@ namespace StarterAssets
 
         private void JumpAndGravity()
         {
-            if (!IsJumpAllowed())
+            /*if (!IsJumpAllowed())
             {
+                Debug.Log("Jump not allowed");
                 _input.jump = false; // Prevent buffered jump loop on landing
                 return;
-            }
+            }*/
 
             if (_input.jump && Grounded)
             {
+                //Debug.Log("Jump allowed: " + IsJumpAllowed());
                 // Cancel the combo window so an attack cannot also trigger
-                _animator.SetBool("CanCombo", false);
+                //_animator.SetBool("CanCombo", false);
                 _animator.ResetTrigger("Attack");
                 _actionTakenThisFrame = true;
 
             }
 
-            if (Grounded && IsJumpAllowed())
+            if (Grounded)// && IsJumpAllowed())
             {
                 // reset the fall timeout timer
                 _fallTimeoutDelta = FallTimeout;
@@ -531,9 +538,26 @@ namespace StarterAssets
                     _verticalVelocity = -2f;
                 }
 
-                // Jump
-                if (_input.jump && _jumpTimeoutDelta <= 0.0f)
+                AnimatorStateInfo state = GetAnimatorStateInfo();
+
+                bool inAttack = state.IsTag("Attack");
+                bool canCombo = _animator.GetBool("CanCombo");
+                float currentJumpBuffer = _animator.GetFloat("JumpBufferTime");
+
+                // Pressed before jump buffer -> reject immediately (matches OnAttackPerformed)
+                if (_input.jump && inAttack && state.normalizedTime < currentJumpBuffer)
                 {
+                    _input.jump = false;
+                }
+
+                // Pressed at/after jump buffer, but CanCombo isn't open yet -> hold _input.jump = true
+                bool waitingForCancelWindow = inAttack && !canCombo;
+                Debug.Log("inattack: " + inAttack + " | cancombo: " + canCombo + " | waitingforcancel: " + waitingForCancelWindow + " | jumptimeout: " + _jumpTimeoutDelta);
+
+                // Jump
+                if (_input.jump && _jumpTimeoutDelta <= 0.0f && !waitingForCancelWindow)//IsJumpAllowed())
+                {
+                    Debug.Log("Jump!");
                     // the square root of H * -2 * G = how much velocity needed to reach desired height
                     _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
 

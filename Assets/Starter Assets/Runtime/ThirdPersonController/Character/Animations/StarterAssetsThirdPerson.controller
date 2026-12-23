@@ -193,6 +193,7 @@ AnimatorState:
   m_StateMachineBehaviours:
   - {fileID: 1727718126335246654}
   - {fileID: -7855392954424534710}
+  - {fileID: 3167049463196470118}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -756,6 +757,12 @@ AnimatorController:
     m_DefaultInt: 0
     m_DefaultBool: 0
     m_Controller: {fileID: 9100000}
+  - m_Name: MotionScale
+    m_Type: 1
+    m_DefaultFloat: 0
+    m_DefaultInt: 0
+    m_DefaultBool: 0
+    m_Controller: {fileID: 9100000}
   m_AnimatorLayers:
   - serializedVersion: 5
     m_Name: Base Layer
@@ -991,6 +998,45 @@ AnimatorStateTransition:
   m_InterruptionSource: 0
   m_OrderedInterruption: 1
   m_CanTransitionToSelf: 1
+--- !u!114 &3167049463196470118
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69498935560dad44aae3318905520a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  _scale: 0.5
+--- !u!114 &3516245643528138125
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69498935560dad44aae3318905520a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScaleMotion
+  _scale: 0.3
+--- !u!114 &4051889426706342837
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69498935560dad44aae3318905520a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScaleMotion
+  _scale: 0.25
 --- !u!114 &4278799776530884271
 MonoBehaviour:
   m_ObjectHideFlags: 1
@@ -1133,6 +1179,7 @@ AnimatorState:
   m_StateMachineBehaviours:
   - {fileID: -7177766157950532387}
   - {fileID: -3248628308534305805}
+  - {fileID: 3516245643528138125}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1
@@ -1195,6 +1242,7 @@ AnimatorState:
   m_StateMachineBehaviours:
   - {fileID: 4278799776530884271}
   - {fileID: 6347130445603108667}
+  - {fileID: 4051889426706342837}
   m_Position: {x: 50, y: 50, z: 0}
   m_IKOnFeet: 0
   m_WriteDefaultValues: 1

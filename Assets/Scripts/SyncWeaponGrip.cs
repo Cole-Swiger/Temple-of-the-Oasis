@@ -11,7 +11,7 @@ public class SyncWeaponGrip : StateMachineBehaviour
     {
         int gripLayer = animator.GetLayerIndex("SwordGripFix");
         //Debug.Log($"SyncWeaponGrip | fromLayer={layerIndex} | target={_gripStateName} | gripLayer={gripLayer}");
-        Debug.Log($"SyncWeaponGrip | target={_gripStateName} | frame={Time.frameCount} | stateHash={stateInfo.shortNameHash}");
+        //Debug.Log($"SyncWeaponGrip | target={_gripStateName} | frame={Time.frameCount} | stateHash={stateInfo.shortNameHash}");
         if (gripLayer < 0) return;
 
         //animator.CrossFadeInFixedTime(_gripStateName, _blendTime, gripLayer);

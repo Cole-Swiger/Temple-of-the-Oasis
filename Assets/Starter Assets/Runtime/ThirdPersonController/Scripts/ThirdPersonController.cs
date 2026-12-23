@@ -265,10 +265,10 @@ namespace StarterAssets
             _animator.SetTrigger(AttackHash);
         }
 
-        private bool IsAttacking()
+        /*private bool IsAttacking()
         {
             return GetAnimatorStateInfo().IsTag("attack");
-        }
+        }*/
 
         private AnimatorStateInfo GetAnimatorStateInfo()
         {
@@ -293,6 +293,9 @@ namespace StarterAssets
                 return;
 
             Vector3 delta = _animator.deltaPosition;
+            //Reduce forward and sideways movement during attacks
+            delta.x *= _animator.GetFloat("MotionScale");
+            delta.z *= _animator.GetFloat("MotionScale");
             delta.y = 0f;
             _controller.Move(delta);
         }
@@ -394,12 +397,12 @@ namespace StarterAssets
             // a reference to the players current horizontal velocity
             //float currentHSpeed = new Vector3(_controller.velocity.x, 0.0f, _controller.velocity.z).magnitude;
             float currentVSpeed = _controller.velocity.y;
-            Debug.Log("Current Speed: " + currentVSpeed);
+            //Debug.Log("Current Speed: " + currentVSpeed);
 
             float speedOffset = 0.1f;
             //float inputMagnitude = _input.analogMovement ? _input.move.y : 1f;
             float inputMagnitude = Mathf.Abs(_input.move.y);
-            Debug.Log("Input: " + inputMagnitude);
+            //Debug.Log("Input: " + inputMagnitude);
 
             // accelerate or decelerate to target speed
             if (currentVSpeed < targetVSpeed - speedOffset ||
@@ -421,7 +424,7 @@ namespace StarterAssets
             _animationBlend = Mathf.Lerp(_animationBlend, targetVSpeed, Time.deltaTime * SpeedChangeRate);
             if (_animationBlend < 0.01f) _animationBlend = 0f;
 
-            Debug.Log("Speed: " + _speed);
+            //Debug.Log("Speed: " + _speed);
             _controller.Move(new Vector3(0f, _speed, 0f) * Time.deltaTime);
 
             // update animator if using character
@@ -485,9 +488,14 @@ namespace StarterAssets
                 // rotate to face input direction relative to camera position
                 transform.rotation = Quaternion.Euler(0.0f, rotation, 0.0f);
             }
+            else
+            {
+                //When there is no input, change target rotation to the current facing angle
+                _targetRotation = transform.eulerAngles.y;
+            }
 
 
-            Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
+                Vector3 targetDirection = Quaternion.Euler(0.0f, _targetRotation, 0.0f) * Vector3.forward;
 
             // move the player
             _controller.Move(targetDirection.normalized * (_speed * Time.deltaTime) +
@@ -552,12 +560,12 @@ namespace StarterAssets
 
                 // Pressed at/after jump buffer, but CanCombo isn't open yet -> hold _input.jump = true
                 bool waitingForCancelWindow = inAttack && !canCombo;
-                Debug.Log("inattack: " + inAttack + " | cancombo: " + canCombo + " | waitingforcancel: " + waitingForCancelWindow + " | jumptimeout: " + _jumpTimeoutDelta);
+                //Debug.Log("inattack: " + inAttack + " | cancombo: " + canCombo + " | waitingforcancel: " + waitingForCancelWindow + " | jumptimeout: " + _jumpTimeoutDelta);
 
                 // Jump
                 if (_input.jump && _jumpTimeoutDelta <= 0.0f && !waitingForCancelWindow)//IsJumpAllowed())
                 {
-                    Debug.Log("Jump!");
+                    //Debug.Log("Jump!");
                     // the square root of H * -2 * G = how much velocity needed to reach desired height
                     _verticalVelocity = Mathf.Sqrt(JumpHeight * -2f * Gravity);
 

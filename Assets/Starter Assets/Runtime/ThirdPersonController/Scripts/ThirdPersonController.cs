@@ -116,6 +116,12 @@ namespace StarterAssets
         public InputActionReference teleportAction;
         public InputActionReference attackAction;
         private static readonly int AttackHash = Animator.StringToHash("Attack");
+        public InputActionReference blockAction;
+        private static readonly int BlockHash = Animator.StringToHash("Blocking");
+        [SerializeField] private bool isBlockHeld = false;
+        [Tooltip("Delay in seconds after an attack ends before the shield can reraise.")]
+        public float ShieldReraiseDelay = 0.25f;
+        private float _shieldRecoveryTimer;
 
 #if ENABLE_INPUT_SYSTEM
         private PlayerInput _playerInput;
@@ -179,6 +185,7 @@ namespace StarterAssets
             GroundedCheck();
             if (!IsClimbing)
             {
+                BlockCheck();
                 JumpAndGravity();
                 Move();
             }
@@ -188,6 +195,7 @@ namespace StarterAssets
                 _input.jump = false;
                 Climb();
             }
+            //_animator.SetTrigger(BlockHash);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -217,6 +225,9 @@ namespace StarterAssets
             teleportAction.action.performed += OnTeleportPerformed;
             attackAction.action.Enable();
             attackAction.action.performed += OnAttackPerformed;
+            blockAction.action.Enable();
+            blockAction.action.started += OnBlockStarted;
+            blockAction.action.canceled += OnBlockCancelled;
         }
 
         private void OnDisable()
@@ -225,6 +236,9 @@ namespace StarterAssets
             teleportAction.action.performed -= OnTeleportPerformed;
             attackAction.action.Disable();
             attackAction.action.performed -= OnAttackPerformed;
+            blockAction.action.Disable();
+            blockAction.action.started -= OnBlockStarted;
+            blockAction.action.canceled -= OnBlockCancelled;
         }
 
         private void OnTeleportPerformed(InputAction.CallbackContext context)
@@ -263,6 +277,19 @@ namespace StarterAssets
                return;
 
             _animator.SetTrigger(AttackHash);
+        }
+
+        //Shield animations
+        private void OnBlockStarted(InputAction.CallbackContext context)
+        {
+            //_animator.SetTrigger(BlockHash);
+            isBlockHeld = true;
+        }
+
+        private void OnBlockCancelled(InputAction.CallbackContext context)
+        {
+            _animator.ResetTrigger(BlockHash);
+            isBlockHeld = false;
         }
 
         /*private bool IsAttacking()
@@ -346,6 +373,26 @@ namespace StarterAssets
             if (_hasAnimator)
             {
                 _animator.SetBool(_animIDGrounded, Grounded);
+            }
+        }
+
+        //Cancel block during attacks, then continue blocking if button is still held
+        private void BlockCheck()
+        {
+            if (isBlockHeld)
+            {
+                AnimatorStateInfo state = GetAnimatorStateInfo();
+                if (state.IsTag("Attack"))
+                {
+                    _animator.ResetTrigger(BlockHash);
+                    _shieldRecoveryTimer = ShieldReraiseDelay;
+                }
+                else if (!state.IsTag("Attack") && !_animator.GetBool(BlockHash))
+                {
+                    _shieldRecoveryTimer = Mathf.Max(_shieldRecoveryTimer -= Time.deltaTime, 0);
+
+                    if (_shieldRecoveryTimer <= 0) _animator.SetTrigger(BlockHash);
+                }
             }
         }
 
